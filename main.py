@@ -16,13 +16,13 @@ def fight_menu(name, player_hp, enemy_name, enemy_hp):
     fight_choice = valid_alternative_input("Choose an alternative [1-3]: ", allowed_inputs=range(1, 4))
     return fight_choice
 
-def main_menu(name, player_hp, player_stats, xp, upgrade_points, coins):
+def main_menu(name, player_hp, player_stats, xp, upgrade_points, coins, player_level):
     print("#"*30)
     print(f"\n{name}'s stats:")
     print(f"HP: {player_hp}")
     print(f"Defence: {player_stats['Defence_level']['level']}")
     print(f"Luck: {player_stats['Luck_level']['level']}")
-    print(f"Level: {player_stats['Player_level']['level']}")
+    print(f"Level: {player_level}")
     print(f"\nExperience: {xp}")
     print(f"Available upgrade points: {upgrade_points}")
     print(f"Coins: {coins}\n")
@@ -96,6 +96,7 @@ def shop(store_items, available, coins):
 
 def upgrade_menu(upgrade_points, player_xp, player_stats):
     available = []
+    first_pass = True
     while True:
         if upgrade_points <= 0:
             print("#"*30)
@@ -110,11 +111,12 @@ def upgrade_menu(upgrade_points, player_xp, player_stats):
             print(f"Damage level: {player_stats['Damage_level']['level']}")
             print(f"Luck level: {player_stats['Luck_level']['level']}")
             print(f"Defence level: {player_stats['Defence_level']['level']}\n")
-            for upgrade in player_stats:
-                available.append(upgrade)
+            if first_pass:
+                for upgrade in player_stats:
+                    available.append(upgrade)
             for number, upgrade in enumerate(available, start=1):
                 if upgrade == "Luck_level":
-                    print(f"{number} {upgrade}: {player_stats[upgrade]['level']} point(s)")
+                    print(f"({number}) {upgrade}: {player_stats[upgrade]['level']} point(s)")
                 else:
                     print(f"({number}) {upgrade}: 1 point")
             allowed = list(range(1, len(available) + 1)) + ['e']
@@ -123,7 +125,7 @@ def upgrade_menu(upgrade_points, player_xp, player_stats):
                 return upgrade_points, None
             if available[upgrade_choice-1] == "Luck_level":
                 if (upgrade_points - (player_stats['Luck_level']['level'])) >= 0:
-                    if player_stats['Luck_level']['level'] < player_stats['Luck_level']['level']:
+                    if player_stats['Luck_level']['level'] < player_stats['Luck_level']['max_level']:
                         upgrade_points -= (player_stats['Luck_level']['level'])
                         return upgrade_points, available[upgrade_choice-1]
                     else:
@@ -209,27 +211,29 @@ while restart:
     player_hp = 1000
     enemy_hp = 100
     items = {
-        "item1": 0,
+        "health_potion": 0,
         "item2": 0,
         "item3": 0
         }
     item_list = [
-        "item1",
+        "health_potion",
         "item2",
-        "item3"
+        "item3",
+        "dice"
         ]
     store_items = {
-        "item1": {"chance": 1.0, "price": 10},
-        "item2": {"chance": 0.5, "price": 20},
-        "item3": {"chance": 0.3, "price": 35}
+        "health_potion": {"chance": 1.0, "price": 10},
+        "item2": {"chance": 0.7, "price": 20},
+        "item3": {"chance": 0.4, "price": 35},
+        "dice": {"chance": 0.3, "price": 50}
     }
     player_stats = {
         "Luck_level": {"level": 1, "max_level": 4},
         "Defence_level": {"level": 1, "max_level": None},
         "Damage_level": {"level": 1, "max_level": None},
-        "Player_level": {"level": 1}
     }
 
+    player_level = 1
     enemy_max_damage = 5
     enemy_level_bonus = 0
     dice_count = 1
@@ -237,7 +241,7 @@ while restart:
     coins = 0
     player_xp = 0
     player_level = 1
-    upgrade_points = 0
+    upgrade_points = 1
     rounds = 0
     enemy_alive = True
     player_alive = True
@@ -279,7 +283,7 @@ while restart:
                     item_dropped = random.choice(item_list)
                 else:
                     item_dropped = None
-                rnd_xp = random.randint(30, (150*player_stats['Luck_level']['level']))
+                rnd_xp = random.randint(50, (175*player_stats['Luck_level']['level']))
                 rnd_coin_drop = random.randint(10, (20*player_stats['Luck_level']['level'])) 
                 print(f"\nYou defeated {enemy}!")
                 print(f"It dropped: ")
@@ -289,23 +293,24 @@ while restart:
                     print(f"1 {item_dropped}\n")
                 player_xp += rnd_xp
                 coins += rnd_coin_drop
-                if item_dropped == "item1":
-                    items["item1"] += 1
+                if item_dropped == "health_potion":
+                    items["health_potion"] += 1
                 elif item_dropped == "item2":
                     items["item2"] += 1
                 elif item_dropped == "item3":
                     items["item3"] += 1
                 if player_xp >= 1000:
                     upgrade_points += 1
+                    player_level += 1
                     player_xp -= 1000
-                player_hp += 50
+                player_hp += 40
                 rounds += 1
                 available = roll_shop(store_items)
             elif player_hp < 0:
                 player_alive = False
                 print("You died and lost!")
                 break
-        choice = main_menu(name, player_hp, player_stats, player_xp, upgrade_points, coins)
+        choice = main_menu(name, player_hp, player_stats, player_xp, upgrade_points, coins, player_level)
         if choice == 1:
             enemy = random.choice(enemies)
             enemy_alive = True
@@ -321,6 +326,14 @@ while restart:
                         pass
                 elif choice == 2:
                     item_choice = inventory(items, coins)
+                    if item_choice == "health_potion":
+                        player_hp += 50
+                        items["health_potion"] -= 1
+                        print("\n50 HP recovered.\n")
+                    elif item_choice == "item2":
+                        pass
+                    elif item_choice == "item3":
+                        pass
                 elif choice == 3:
                     sys.exit()
                 if player_hp <= 0:
@@ -334,7 +347,7 @@ while restart:
                 rnd_num = random.randint(1, (1+player_stats['Luck_level']['level']))
                 if rnd_num >= 2:
                     item_dropped = random.choice(item_list)
-                rnd_xp = random.randint(20, (150*player_stats['Luck_level']['level']))
+                rnd_xp = random.randint(50, (175*player_stats['Luck_level']['level']))
                 rnd_coin_drop = random.randint(10, (20*player_stats['Luck_level']['level'])) 
                 print(f"\nYou defeated {enemy}!")
                 print("It dropped: ")
@@ -346,6 +359,7 @@ while restart:
                 coins += rnd_coin_drop
                 if player_xp >= 1000:
                     upgrade_points += 1
+                    player_level += 1
                     player_xp -= 1000
                 player_hp += 50
                 rounds += 1
@@ -364,13 +378,17 @@ while restart:
                 player_stats[upgrade_choice]["level"] += 1
         elif choice == 4:
             item_choice = inventory(items, coins)
-            if item_choice == "item1":
-                pass
+            if item_choice == "health_potion":
+                player_hp += 50
+                items["health_potion"] -= 1
+                print("\n50 HP recovered.\n")
             elif item_choice == "item2":
                 pass
             elif item_choice == "item3":
                 pass
-#        elif choice == 5:
+            
+        elif choice == 5:
+            pass
 #            boss_fight_menu()
         elif choice == 6:
             sys.exit()
