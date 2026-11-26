@@ -16,6 +16,18 @@ def fight_menu(name, player_hp, enemy_name, enemy_hp):
     fight_choice = valid_alternative_input("Choose an alternative [1-3]: ", allowed_inputs=range(1, 4))
     return fight_choice
 
+def boss_fight_menu(name, player_hp, boss_name, boss_hp):
+    print("#"*30)
+    print(f"\n{name}'s HP: {player_hp}")
+    print(f"\n{boss_name}'s HP: {boss_hp}\n")
+    print("#"*30)
+    print("\n(1) Fight")
+    print("(2) Inventory")
+    print("(3) Exit game\n")
+    print("#"*30)
+    boss_fight_choice = valid_alternative_input("Choose an alternative [1-3]: ", allowed_inputs=range(1, 4))
+    return boss_fight_choice
+
 def main_menu(name, player_hp, player_stats, xp, upgrade_points, coins, player_level):
     print("#"*30)
     print(f"\n{name}'s stats:")
@@ -87,10 +99,19 @@ def shop(store_items, available, coins):
         if shop_choice == "e":
             return None, coins
         if ((coins - (store_items[available[shop_choice-1]]["price"])) >= 0):
-            coins -= store_items[available[shop_choice-1]]["price"]
-            print(f"You now have 1 more {available[shop_choice-1]}.")
-            press_any_key()
-            return available[shop_choice-1], coins
+            if available[shop_choice-1] == "die":
+                if dice_count < 3:
+                    coins -= store_items[available[shop_choice-1]]["price"]
+                    print(f"You now have 1 more {available[shop_choice-1]}.")
+                    press_any_key()
+                    return available[shop_choice-1], coins
+                else:
+                    print("\nYou already have the maxinum amount of dice!\n")
+            else:
+                coins -= store_items[available[shop_choice-1]]["price"]
+                print(f"You now have 1 more {available[shop_choice-1]}.")
+                press_any_key()
+                return available[shop_choice-1], coins
         else:
             print("\nYou don't have enough money for that!")
 
@@ -113,7 +134,11 @@ def upgrade_menu(upgrade_points, player_xp, player_stats):
             print(f"Defence level: {player_stats['Defence_level']['level']}\n")
             if first_pass:
                 for upgrade in player_stats:
-                    available.append(upgrade)
+                    if upgrade == "Player_level":
+                        pass
+                    else:
+                        available.append(upgrade)
+                first_pass = False
             for number, upgrade in enumerate(available, start=1):
                 if upgrade == "Luck_level":
                     print(f"({number}) {upgrade}: {player_stats[upgrade]['level']} point(s)")
@@ -136,7 +161,7 @@ def upgrade_menu(upgrade_points, player_xp, player_stats):
                 upgrade_points -= 1
                 return upgrade_points, available[upgrade_choice-1]
 
-def player_damage(player_stats, dice_count, item_bonus, enemy_level_bonus):
+def player_damage(player_stats, dice_count, item_bonus):
     luck = player_stats['Luck_level']['level']
     damage_level = player_stats['Damage_level']['level']
     if dice_count == 1:
@@ -146,8 +171,7 @@ def player_damage(player_stats, dice_count, item_bonus, enemy_level_bonus):
     elif dice_count == 3:
         damage = random.randint(luck, 18)
     damage *= damage_level
-    damage *= (item_bonus+1)
-    damage /= (enemy_level_bonus+1)
+    damage *= (item_bonus)
     return damage
 
 def enemy_damage(enemy_level_bonus, enemy_max_damage, player_defence_level):
@@ -155,6 +179,11 @@ def enemy_damage(enemy_level_bonus, enemy_max_damage, player_defence_level):
     damage *= (enemy_level_bonus+1)
     damage /= player_defence_level
     return damage
+
+def hp_calculation(enemy_hp, boss_hp, player_level):
+    enemy_hp += (player_level-1)*(random.randint(20, 50))
+    boss_hp  += (player_level-1)*100
+    return enemy_hp, boss_hp
 
 def grammar_tutorial():
     print()
@@ -205,46 +234,50 @@ name = input("What's your name: ")
 restart = True
 first_time = True
 enemies = ["Zombie", "Goblin", "Troll", "Ork", "Vampire", "Slime"]
+bosses = ["Dragon", "Arch Wizard", "Cylops"]
 enemy = random.choice(enemies)
+
 # Main game
 while restart:
-    player_hp = 1000
+    player_hp = 100
     enemy_hp = 100
     items = {
         "health_potion": 0,
-        "item2": 0,
-        "item3": 0
+        "wet_stone": 0,
+        "magic_shield": 0
         }
     item_list = [
         "health_potion",
-        "item2",
-        "item3",
-        "dice"
+        "wet_stone",
+        "magic_shield",
         ]
     store_items = {
         "health_potion": {"chance": 1.0, "price": 10},
-        "item2": {"chance": 0.7, "price": 20},
-        "item3": {"chance": 0.4, "price": 35},
-        "dice": {"chance": 0.3, "price": 50}
+        "wet_stone": {"chance": 0.7, "price": 20},
+        "magic_shield": {"chance": 0.4, "price": 35},
+        "die": {"chance": 0.3, "price": 50}
     }
     player_stats = {
         "Luck_level": {"level": 1, "max_level": 4},
         "Defence_level": {"level": 1, "max_level": None},
         "Damage_level": {"level": 1, "max_level": None},
+        "Player_level": {"level": 1, "max_level": None}
     }
 
-    player_level = 1
+    player_level = 0
     enemy_max_damage = 5
     enemy_level_bonus = 0
     dice_count = 1
-    item_bonus = 0
+    item_bonus = 1
     coins = 0
     player_xp = 0
-    player_level = 1
-    upgrade_points = 1
+    upgrade_points = 0
     rounds = 0
     enemy_alive = True
     player_alive = True
+    boss_hp = 1000
+    boss_alive = True
+    magig_shield = False
 
     while player_hp > 0:
         if first_time:
@@ -261,7 +294,7 @@ while restart:
                 choice = fight_menu(name, player_hp, enemy, enemy_hp)
                 enemy_alive = True
                 if choice == 1:
-                    enemy_hp -= player_damage(player_stats, dice_count, item_bonus, enemy_level_bonus)
+                    enemy_hp -= player_damage(player_stats, dice_count, item_bonus)
                     if enemy_hp > 0:
                         player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
                     else:
@@ -295,17 +328,17 @@ while restart:
                 coins += rnd_coin_drop
                 if item_dropped == "health_potion":
                     items["health_potion"] += 1
-                elif item_dropped == "item2":
-                    items["item2"] += 1
-                elif item_dropped == "item3":
-                    items["item3"] += 1
+                elif item_dropped == "wet_stone":
+                    items["wet_stone"] += 1
+                elif item_dropped == "magic_shield":
+                    items["magic_shield"] += 1
                 if player_xp >= 1000:
                     upgrade_points += 1
-                    player_level += 1
                     player_xp -= 1000
                 player_hp += 40
                 rounds += 1
                 available = roll_shop(store_items)
+                item_bonus = 1
             elif player_hp < 0:
                 player_alive = False
                 print("You died and lost!")
@@ -315,13 +348,18 @@ while restart:
             enemy = random.choice(enemies)
             enemy_alive = True
             enemy_hp = 100
+            enemy_hp, boss_hp = hp_calculation(enemy_hp, boss_hp, player_stats['Player_level']['level'])
             while player_alive and enemy_alive:
                 choice = fight_menu(name, player_hp, enemy, enemy_hp)
                 enemy_alive = True
                 if choice == 1:
-                    enemy_hp -= player_damage(player_stats, dice_count, item_bonus, enemy_level_bonus)
+                    enemy_hp -= player_damage(player_stats, dice_count, item_bonus)
                     if enemy_hp > 0:
-                        player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
+                        if not magic_shield:
+                            player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
+                        else:
+                            print(f"The enemies attack got blocked by {name}'s magic shield!")
+                            magic_shield = False
                     else:
                         pass
                 elif choice == 2:
@@ -330,10 +368,10 @@ while restart:
                         player_hp += 50
                         items["health_potion"] -= 1
                         print("\n50 HP recovered.\n")
-                    elif item_choice == "item2":
-                        pass
-                    elif item_choice == "item3":
-                        pass
+                    elif item_choice == "wet_stone":
+                        item_bonus = 2
+                    elif item_choice == "magic_shield":
+                        magic_shield = True
                 elif choice == 3:
                     sys.exit()
                 if player_hp <= 0:
@@ -359,19 +397,23 @@ while restart:
                 coins += rnd_coin_drop
                 if player_xp >= 1000:
                     upgrade_points += 1
-                    player_level += 1
+                    player_stats['Player_level']['level'] += 1
                     player_xp -= 1000
                 player_hp += 50
                 rounds += 1
                 available = roll_shop(store_items)
+                item_bonus = 1
             elif not player_alive:
                 player_alive = False
                 print("You died and lost!")
                 break
         elif choice == 2:
             purchase, coins = shop(store_items, available, coins)
-            if not name == None:
-                items[purchase] += 1
+            if not purchase == None:
+                if purchase == "die":
+                    dice_count += 1
+                else:
+                    items[purchase] += 1
         elif choice == 3:
             upgrade_points, upgrade_choice = upgrade_menu(upgrade_points, player_xp, player_stats)
             if not upgrade_choice == None:
@@ -382,14 +424,60 @@ while restart:
                 player_hp += 50
                 items["health_potion"] -= 1
                 print("\n50 HP recovered.\n")
-            elif item_choice == "item2":
+            elif item_choice == "wet_stone":
+                item_bonus = 2
+                print("\nYour blade has been sharpened (2x damage for next battle)\n")
+            elif item_choice == "magic_shield":
                 pass
-            elif item_choice == "item3":
-                pass
-            
+
         elif choice == 5:
-            pass
-#            boss_fight_menu()
+            boss = random.choice(bosses)
+            while player_alive and boss_alive:
+                boss_fight_choice = boss_fight_menu(name, player_hp, boss, boss_hp)
+                if boss_fight_choice == 1:
+                    boss_hp -= player_damage(player_stats, dice_count, item_bonus)
+                    if boss_hp > 0:
+                        if not magic_shield:
+                            player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
+                        else:
+                            print(f"The enemies attack got blocked by {name}'s magic shield!")
+                            magic_shield = False
+                    else:
+                        pass
+                elif boss_fight_choice == 2:
+                    item_choice = inventory(items, coins)
+                    if item_choice == "health_potion":
+                        player_hp += 50
+                        items["health_potion"] -= 1
+                        print("\n50 HP recovered.\n")
+                    elif item_choice == "wet_stone":
+                        item_bonus = 2
+                    elif item_choice == "magic_shield":
+                        magic_shield = True
+                elif boss_fight_choice == 3:
+                    sys.exit()
+                if player_hp <= 0:
+                    player_alive = False
+                    break
+                if boss_hp <= 0:
+                    boss_alive = False
+                    break
+            if player_alive and not boss_alive:
+                print("#"*50)
+                print(f"\n\n Congrats!")
+                print(f"\n {name} has slain the final boss and won their adventure!")
+                print(f"\n You finished with:")
+                print(f"{coins} coins")
+                print(f"{player_xp} experience")
+                print(f"{player_stats['Player_level']['level']} levels")
+                print(f"{items['health_potion']} health potions, {items['wet_stone']} wet_stone, {items['magic_shield']} item 3\n")
+                print("#"*50)
+                press_any_key()
+                sys.exit()
+            elif not player_alive:
+                player_alive = False
+                print("You died and lost!")
+                break
         elif choice == 6:
             sys.exit()
     break
