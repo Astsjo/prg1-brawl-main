@@ -19,6 +19,9 @@ Skapa sparfil för att behålla data (skriva och läsa)
 
 ## In Progress
 
+#### Playtest
+<!-- id: task-1795693554810-735 -->
+
 ## Done
 
 #### Forka repot

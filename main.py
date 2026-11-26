@@ -103,15 +103,22 @@ def shop(store_items, available, coins):
                 if dice_count < 3:
                     coins -= store_items[available[shop_choice-1]]["price"]
                     print(f"You now have 1 more {available[shop_choice-1]}.")
+                    purchase = available[shop_choice-1]
+                    if store_items[available[shop_choice-1]]['chance'] < random.random():
+                        available.remove(available[shop_choice-1])
                     press_any_key()
-                    return available[shop_choice-1], coins
+                    return purchase, coins
                 else:
                     print("\nYou already have the maxinum amount of dice!\n")
             else:
                 coins -= store_items[available[shop_choice-1]]["price"]
                 print(f"You now have 1 more {available[shop_choice-1]}.")
+                purchase = available[shop_choice-1]
+                if store_items[available[shop_choice-1]]['chance'] < random.random():
+                    available.remove(available[shop_choice-1])
+
                 press_any_key()
-                return available[shop_choice-1], coins
+                return purchase, coins
         else:
             print("\nYou don't have enough money for that!")
 
@@ -269,7 +276,7 @@ while restart:
     enemy_level_bonus = 0
     dice_count = 1
     item_bonus = 1
-    coins = 0
+    coins = 100
     player_xp = 0
     upgrade_points = 0
     rounds = 0
@@ -277,7 +284,7 @@ while restart:
     player_alive = True
     boss_hp = 1000
     boss_alive = True
-    magig_shield = False
+    magic_shield = False
 
     while player_hp > 0:
         if first_time:
@@ -339,7 +346,7 @@ while restart:
                 rounds += 1
                 available = roll_shop(store_items)
                 item_bonus = 1
-            elif player_hp < 0:
+            elif player_hp < 0: 
                 player_alive = False
                 print("You died and lost!")
                 break
@@ -370,8 +377,12 @@ while restart:
                         print("\n50 HP recovered.\n")
                     elif item_choice == "wet_stone":
                         item_bonus = 2
+                        items["wet_stone"] -= 1
+                        print("\nYour blade has been sharpened (2x damage for next battle)\n")
                     elif item_choice == "magic_shield":
                         magic_shield = True
+                        items["magic_shield"] -= 1
+                        print(f"\n{name} summons a magical shield around themselves!\n")
                 elif choice == 3:
                     sys.exit()
                 if player_hp <= 0:
@@ -426,9 +437,12 @@ while restart:
                 print("\n50 HP recovered.\n")
             elif item_choice == "wet_stone":
                 item_bonus = 2
-                print("\nYour blade has been sharpened (2x damage for next battle)\n")
+                items["wet_stone"] -= 1
+                print("\nYour blade has been sharpened! (2x damage for next battle)\n")
             elif item_choice == "magic_shield":
-                pass
+                magic_shield = True
+                items["magic_shield"] -= 1
+                print(f"\n{name} summons a magical shield around themselves!\n")
 
         elif choice == 5:
             boss = random.choice(bosses)
@@ -440,7 +454,7 @@ while restart:
                         if not magic_shield:
                             player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
                         else:
-                            print(f"The enemies attack got blocked by {name}'s magic shield!")
+                            print(f"The enemie's attack got blocked by {name}'s magic shield!")
                             magic_shield = False
                     else:
                         pass
@@ -452,7 +466,12 @@ while restart:
                         print("\n50 HP recovered.\n")
                     elif item_choice == "wet_stone":
                         item_bonus = 2
+                        items["wet_stone"] -= 1
+                        print("\nYour blade has been sharpened (2x damage for next battle)\n")
                     elif item_choice == "magic_shield":
+                        magic_shield = True
+                        items["magic_shield"] -= 1
+                        print(f"\n{name} summons a magical shield around themselves!\n")
                         magic_shield = True
                 elif boss_fight_choice == 3:
                     sys.exit()
