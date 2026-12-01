@@ -6,21 +6,16 @@
 
 ## To Do
 
+## In Progress
+
+#### Playtest
+<!-- id: task-1795693554810-735 -->
+
 #### Krav: readme och faserna
 <!-- id: task-1793100000006-6 -->
 rubrikerna längst ner i readme.md. faser.md fylls i längs vägen och blir klar sist
 <!-- priority: high -->
 <!-- source: faser.md:1 -->
-
-#### Sparning
-<!-- id: task-1793875007652-39 -->
-Skapa sparfil för att behålla data (skriva och läsa)
-<!-- priority: low -->
-
-## In Progress
-
-#### Playtest
-<!-- id: task-1795693554810-735 -->
 
 ## Done
 
@@ -92,3 +87,8 @@ Två funktioner till de två olika menyerna: den under en fight och den mellan.
 Ett system som inkluderar föremål och någonstans att använda dem
 - [x] Förråd
 - [x] Föremål
+
+#### Sparning
+<!-- id: task-1793875007652-39 -->
+Skapa sparfil för att behålla data (skriva och läsa)
+<!-- priority: low -->

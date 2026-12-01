@@ -3,6 +3,7 @@ import time
 from input_validator_EN import valid_float_input, valid_int_input, valid_int_string_input, valid_alternative_input
 import sys
 from any_key_continue import press_any_key
+from brawl_save import silent_save, save, load
 
 def fight_menu(name, player_hp, enemy_name, enemy_hp):
     print("#"*30)
@@ -28,13 +29,13 @@ def boss_fight_menu(name, player_hp, boss_name, boss_hp):
     boss_fight_choice = valid_alternative_input("Choose an alternative [1-3]: ", allowed_inputs=range(1, 4))
     return boss_fight_choice
 
-def main_menu(name, player_hp, player_stats, xp, upgrade_points, coins, player_level):
+def main_menu(name, player_hp, player_stats, xp, upgrade_points, coins):
     print("#"*30)
     print(f"\n{name}'s stats:")
     print(f"HP: {player_hp}")
     print(f"Defence: {player_stats['Defence_level']['level']}")
     print(f"Luck: {player_stats['Luck_level']['level']}")
-    print(f"Level: {player_level}")
+    print(f"Level: {player_stats['Player_level']['level']}")
     print(f"\nExperience: {xp}")
     print(f"Available upgrade points: {upgrade_points}")
     print(f"Coins: {coins}\n")
@@ -237,54 +238,103 @@ def game_tutorial():
     press_any_key()
     print()
 
-name = input("What's your name: ")
+
 restart = True
-first_time = True
 enemies = ["Zombie", "Goblin", "Troll", "Ork", "Vampire", "Slime"]
 bosses = ["Dragon", "Arch Wizard", "Cylops"]
 enemy = random.choice(enemies)
 
 # Main game
 while restart:
-    player_hp = 100
-    enemy_hp = 100
-    items = {
-        "health_potion": 0,
-        "wet_stone": 0,
-        "magic_shield": 0
-        }
-    item_list = [
-        "health_potion",
-        "wet_stone",
-        "magic_shield",
-        ]
-    store_items = {
-        "health_potion": {"chance": 1.0, "price": 10},
-        "wet_stone": {"chance": 0.7, "price": 20},
-        "magic_shield": {"chance": 0.4, "price": 35},
-        "die": {"chance": 0.3, "price": 50}
-    }
-    player_stats = {
-        "Luck_level": {"level": 1, "max_level": 4},
-        "Defence_level": {"level": 1, "max_level": None},
-        "Damage_level": {"level": 1, "max_level": None},
-        "Player_level": {"level": 1, "max_level": None}
-    }
+    load_choice = input("Do you wish to load your latest save [Y/n]: ").lower().strip()
+    if load_choice != "n":
+        coins, player_stats, player_hp, items, player_xp, upgrade_points, name, dice_count = load()
+        if coins == None:
+            first_time = True
+            name = input("What's your name: ")
+            player_hp = 100
+            enemy_hp = 100
+            items = {
+                "health_potion": 0,
+                "wet_stone": 0,
+                "magic_shield": 0
+                }
+            item_list = [
+                "health_potion",
+                "wet_stone",
+                "magic_shield",
+                ]
+            store_items = {
+                "health_potion": {"chance": 1.0, "price": 10},
+                "wet_stone": {"chance": 0.7, "price": 20},
+                "magic_shield": {"chance": 0.4, "price": 35},
+                "die": {"chance": 0.3, "price": 50}
+            }
+            player_stats = {
+                "Luck_level": {"level": 1, "max_level": 4},
+                "Defence_level": {"level": 1, "max_level": None},
+                "Damage_level": {"level": 1, "max_level": None},
+                "Player_level": {"level": 1, "max_level": None}
+            }
 
-    player_level = 0
-    enemy_max_damage = 5
-    enemy_level_bonus = 0
-    dice_count = 1
-    item_bonus = 1
-    coins = 100
-    player_xp = 0
-    upgrade_points = 0
-    rounds = 0
-    enemy_alive = True
-    player_alive = True
-    boss_hp = 1000
-    boss_alive = True
-    magic_shield = False
+            player_level = 0
+            enemy_max_damage = 5
+            enemy_level_bonus = 0
+            dice_count = 1
+            item_bonus = 1
+            coins = 100
+            player_xp = 0
+            upgrade_points = 0
+            rounds = 0
+            enemy_alive = True
+            player_alive = True
+            boss_hp = 1000
+            boss_alive = True
+            magic_shield = False
+        else:
+            first_time = False
+    else:
+        first_time = True
+        name = input("What's your name: ")
+        player_hp = 100
+        enemy_hp = 100
+        items = {
+            "health_potion": 0,
+            "wet_stone": 0,
+            "magic_shield": 0
+            }
+        item_list = [
+            "health_potion",
+            "wet_stone",
+            "magic_shield",
+            ]
+        store_items = {
+            "health_potion": {"chance": 1.0, "price": 10},
+            "wet_stone": {"chance": 0.7, "price": 20},
+            "magic_shield": {"chance": 0.4, "price": 35},
+            "die": {"chance": 0.3, "price": 50}
+        }
+        player_stats = {
+            "Luck_level": {"level": 1, "max_level": 4},
+            "Defence_level": {"level": 1, "max_level": None},
+            "Damage_level": {"level": 1, "max_level": None},
+            "Player_level": {"level": 1, "max_level": None}
+        }
+
+        player_level = 0
+        enemy_max_damage = 5
+        enemy_level_bonus = 0
+        dice_count = 1
+        item_bonus = 1
+        coins = 100
+        player_xp = 0
+        upgrade_points = 0
+        rounds = 0
+        enemy_alive = True
+        player_alive = True
+        boss_hp = 1000
+        boss_alive = True
+        magic_shield = False
 
     while player_hp > 0:
         if first_time:
@@ -346,11 +396,12 @@ while restart:
                 rounds += 1
                 available = roll_shop(store_items)
                 item_bonus = 1
+                silent_save(coins, player_stats, player_hp, items, player_xp, upgrade_points, name, dice_count)
             elif player_hp < 0: 
                 player_alive = False
                 print("You died and lost!")
                 break
-        choice = main_menu(name, player_hp, player_stats, player_xp, upgrade_points, coins, player_level)
+        choice = main_menu(name, player_hp, player_stats, player_xp, upgrade_points, coins)
         if choice == 1:
             enemy = random.choice(enemies)
             enemy_alive = True
@@ -384,6 +435,7 @@ while restart:
                         items["magic_shield"] -= 1
                         print(f"\n{name} summons a magical shield around themselves!\n")
                 elif choice == 3:
+                    save(coins, player_stats, player_hp, items, dice_count, player_xp, upgrade_points, name)
                     sys.exit()
                 if player_hp <= 0:
                     player_alive = False
@@ -414,6 +466,7 @@ while restart:
                 rounds += 1
                 available = roll_shop(store_items)
                 item_bonus = 1
+                silent_save(coins, player_stats, player_hp, items, player_xp, upgrade_points, name, dice_count)
             elif not player_alive:
                 player_alive = False
                 print("You died and lost!")
@@ -474,6 +527,7 @@ while restart:
                         print(f"\n{name} summons a magical shield around themselves!\n")
                         magic_shield = True
                 elif boss_fight_choice == 3:
+                    save(coins, player_stats, player_hp, items, dice_count, player_xp, upgrade_points, name)
                     sys.exit()
                 if player_hp <= 0:
                     player_alive = False
@@ -498,5 +552,6 @@ while restart:
                 print("You died and lost!")
                 break
         elif choice == 6:
+            save(coins, player_stats, player_hp, items, dice_count, player_xp, upgrade_points, name)
             sys.exit()
     break
