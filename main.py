@@ -184,7 +184,7 @@ def player_damage(player_stats, dice_count, item_bonus):
 
 def enemy_damage(enemy_level_bonus, enemy_max_damage, player_defence_level):
     damage = random.randint(1, enemy_max_damage)
-    damage *= (enemy_level_bonus+1)
+    damage *= int((enemy_level_bonus/3))
     damage /= player_defence_level
     return damage
 
@@ -282,7 +282,7 @@ while restart:
             enemy_level_bonus = 0
             dice_count = 1
             item_bonus = 1
-            coins = 100
+            coins = 0
             player_xp = 0
             upgrade_points = 0
             rounds = 0
@@ -326,7 +326,7 @@ while restart:
         enemy_level_bonus = 0
         dice_count = 1
         item_bonus = 1
-        coins = 100
+        coins = 0
         player_xp = 0
         upgrade_points = 0
         rounds = 0
@@ -353,7 +353,7 @@ while restart:
                 if choice == 1:
                     enemy_hp -= player_damage(player_stats, dice_count, item_bonus)
                     if enemy_hp > 0:
-                        player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
+                        player_hp -= enemy_damage(player_stats['Player_level']['level'], enemy_max_damage, player_stats['Defence_level']['level'])
                     else:
                         pass
                 elif choice == 2:
@@ -400,6 +400,7 @@ while restart:
             elif player_hp < 0: 
                 player_alive = False
                 print("You died and lost!")
+                silent_save(None, None, None, None, None, None, None, None)
                 break
         choice = main_menu(name, player_hp, player_stats, player_xp, upgrade_points, coins)
         if choice == 1:
@@ -414,7 +415,7 @@ while restart:
                     enemy_hp -= player_damage(player_stats, dice_count, item_bonus)
                     if enemy_hp > 0:
                         if not magic_shield:
-                            player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
+                            player_hp -= enemy_damage(player_stats['Player_level']['level'], enemy_max_damage, player_stats['Defence_level']['level'])
                         else:
                             print(f"The enemies attack got blocked by {name}'s magic shield!")
                             magic_shield = False
@@ -470,6 +471,7 @@ while restart:
             elif not player_alive:
                 player_alive = False
                 print("You died and lost!")
+                silent_save(None, None, None, None, None, None, None, None)
                 break
         elif choice == 2:
             purchase, coins = shop(store_items, available, coins)
@@ -505,7 +507,7 @@ while restart:
                     boss_hp -= player_damage(player_stats, dice_count, item_bonus)
                     if boss_hp > 0:
                         if not magic_shield:
-                            player_hp -= enemy_damage(enemy_level_bonus, enemy_max_damage, player_stats['Defence_level']['level'])
+                            player_hp -= enemy_damage(player_stats['Player_level']['level'], enemy_max_damage, player_stats['Defence_level']['level'])
                         else:
                             print(f"The enemie's attack got blocked by {name}'s magic shield!")
                             magic_shield = False

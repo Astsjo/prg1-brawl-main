@@ -31,10 +31,17 @@ Hänvisa till din plan i planering.md. Vilken idé valde du bort, och varför?
 
 Hur växte spelet fram? Peka på några commits. Vilket kort tog längst tid?
 
+    Jag började med den del som tog mest tid, och där större delen av spelet växte fram från: menyerna. En meny för inventory, affär, fight, boss fight, meny. I dem görs större delen av alla "beräkningar" som sedan går vidare. De tog även längst tid eftersom det blev flera mindre logikfel eller en typo och sådant.
+
 ## Testa
 
 Hur testade du att spelet fungerar? Vad hände när någon annan spelade det?
 
+    Jag har testat spela det själv och testa större delen av alla funktioner, och planerar att låta någon annan testa snarligen.
+
 ## Revidera
 
 Vad ändrade du efter att ha testat eller lärt dig något nytt? Skriv vad, när och varför.
+
+    Det jag har ändå ändrat mest är "balanseringen" av spelet. Det vill säga saker som startvärden, ekvationer och sådant. Jag upptäckte behoven av att ändra det när jag testade spelet och ansåg att det antingen var för svårt eller för lätt. 
+    Någonting nytt jag lärt mig för den här uppgiften är diktionärer, men det lärde jag mig innan jag bytte till dem och började direkt med dem. Jag villa ha dem först för att kunna göra en affär med slumpade varor som bara visar tillgängliga varor med rätt siffra. Sen har jag återanvänt den för att jag tycker de är som en bättre lista där man kan hålla värden också.
