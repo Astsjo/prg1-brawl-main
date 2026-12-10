@@ -112,49 +112,46 @@ gjorde.
 
 ## Vad programmet gör
 
-Programmet körs i en loop tills användaren antingen förlorar eller avslutar. Programmet är ett spel där användaren fightar i omgångar mot fiender.
+   Programmet körs i en loop tills användaren antingen förlorar eller avslutar. Programmet är ett spel där användaren fightar i omgångar mot fiender.
 
 ## Mönster jag använde
 
-Mönsterkortet "inläsning", som till exempel rad 249
+   Mönsterkortet "inläsning", som till exempel rad 249
 
-Kortet "standardvärdet", som i funktionen vid rad 185. Standarvärdet är mellan 1 och fiendens maximala skada, men kan ökas och minskas.
+   Kortet "standardvärdet", som i funktionen vid rad 185. Standarvärdet är mellan 1 och fiendens maximala skada, men kan ökas och minskas.
 
-Kortet "Tills-mönstret", då spelet sitter inom loopen vid rad 339 och loopar alltid tills spelaren är död.
+   Kortet "Tills-mönstret", då spelet sitter inom loopen vid rad 339 och loopar alltid tills spelaren är död.
 
-"Menymönstret", till exempel i funktionen vid rad 32
+   "Menymönstret", till exempel i funktionen vid rad 32
 
-"Beräknaren", rad 172, 185...
+   "Beräknaren", rad 172, 185...
 
-"Valideraren", de flesta alternativsval, som rad 17
+   "Valideraren", de flesta alternativsval, som rad 17
 
-"Persistent lagring", separat fil (brawl_save.py)
+   "Persistent lagring", separat fil (brawl_save.py)
 
 ## Mina egna idéer
 
-Vilka kort hittade du på själv, och varför just de?
-
-Jag delade upp de flesta delar till större grupper, sen gjorde uppgifter under de korten. Som till exempel kortet "funktioner till menyer" så har den subtaskarna fightmeny, mellanmeny, uppgraderingsmeny och affärsmeny.
-Jag gjorde liknande med de andra delarna av spelet, som item hantering, skadeberäkning, affären, m.m.
+   Jag delade upp de flesta delar till större grupper, sen gjorde uppgifter under de korten. Som till exempel kortet "funktioner till menyer" så har den subtaskarna fightmeny, mellanmeny, uppgraderingsmeny och affärsmeny.
+   Jag gjorde liknande med de andra delarna av spelet, som item hantering, skadeberäkning, affären, m.m.
 
 ## AI jag använde
 
-AI har använts, men inget den har skrivit har direkt gått in i koden. När den har promptats har den promptats om och om igen, med till exempel pseudo kod bredvid koden eller liknande. 
-Detta var i ett försök att lära mig för att använda det istället för att kopiera in det.
-Ett exempel är rad 53 till rad 78. Kommentarerna, som jag forftarande skrivit, är varje rad i mer pseudo för att försöka lösa det. AIn skrev inget av det, men jag använde det jag lärde mig från det, eftersom jag hade ingen bra lösning för det jag ville ha.
+   AI har använts, men inget den har skrivit har direkt gått in i koden. När den har promptats har den promptats om och om igen, med till exempel pseudo kod bredvid koden eller liknande. 
+   Detta var i ett försök att lära mig för att använda det istället för att kopiera in det.
+   Ett exempel är rad 53 till rad 78. Kommentarerna, som jag forftarande skrivit, är varje rad i mer pseudo för att försöka lösa det. AIn skrev inget av det, men jag använde det jag lärde mig från det, eftersom jag hade ingen bra lösning för det jag ville ha.
 
 ## Det som var svårast
 
-Funktioner för menyer
-För bakom menyerna har du även beräkningarna som måste göras, rätt variabler som måste sättas, och det blev oftast fel om och om igen, flest logik error.
+   Funktioner för menyer
+   För bakom menyerna har du även beräkningarna som måste göras, rätt variabler som måste sättas, och det blev oftast fel om och om igen, flest logik error.
 
 ## Om jag hade mer tid
 
-Jag är färdig innan inlämningsdatum, det jag ska kolla lite på härnäst är att playtesta för att hitta någon gömd bug eller balancea spelet.
+   Jag är färdig innan inlämningsdatum, det jag ska kolla lite på härnäst är att playtesta för att hitta någon gömd bug eller balancea spelet.
 
 ## Varför `while` och inte `for` i kampen?
 
-Vad är det i _problemet_, inte i koden, som avgör valet?
 
-Skillnaden är huvusakligen om du vill att någonting ska fortsätta upprepas tills ett vilkor uppnås, eller om du vill att det ska upprepas en viss mängd gånger.
-Så till exempel vid rad 56 har jag en for för att jag vill att den ska upprepa en gång för varje item, medans vid rad 88 har jag en while för att jag vill att den ska upprepas tills allting funktionen ska göra är gjord.
+   Skillnaden är huvusakligen om du vill att någonting ska fortsätta upprepas tills ett vilkor uppnås, eller om du vill att det ska upprepas en viss mängd gånger.
+   Så till exempel vid rad 56 har jag en for för att jag vill att den ska upprepa en gång för varje item, medans vid rad 88 har jag en while för att jag vill att den ska upprepas tills allting funktionen ska göra är gjord.

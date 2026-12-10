@@ -32,6 +32,7 @@ Hänvisa till din plan i planering.md. Vilken idé valde du bort, och varför?
 Hur växte spelet fram? Peka på några commits. Vilket kort tog längst tid?
 
     Jag började med den del som tog mest tid, och där större delen av spelet växte fram från: menyerna. En meny för inventory, affär, fight, boss fight, meny. I dem görs större delen av alla "beräkningar" som sedan går vidare. De tog även längst tid eftersom det blev flera mindre logikfel eller en typo och sådant.
+    Ett logikfel jag kommer ihåg var så enkel att jag behövde bara indentera rad... kan ha varit 349-404 så att den var inom ett tidigare if-sats, för att innan så fick spelaren annars items, drops och liknande varje gång de valde någonting i menyn.
 
 ## Testa
 

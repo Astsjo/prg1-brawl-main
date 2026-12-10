@@ -11,12 +11,6 @@
 #### Playtest
 <!-- id: task-1795693554810-735 -->
 
-#### Krav: readme och faserna
-<!-- id: task-1793100000006-6 -->
-rubrikerna längst ner i readme.md. faser.md fylls i längs vägen och blir klar sist
-<!-- priority: high -->
-<!-- source: faser.md:1 -->
-
 ## Done
 
 #### Forka repot
@@ -49,6 +43,12 @@ spelaren väljer varje tur, minst två alternativ som du hittar på. Kraschsäke
 <!-- id: task-1793100000005-5 -->
 se exemplen i readme.md, eller hitta på ett eget syfte
 <!-- priority: high -->
+
+#### Krav: readme och faserna
+<!-- id: task-1793100000006-6 -->
+rubrikerna längst ner i readme.md. faser.md fylls i längs vägen och blir klar sist
+<!-- priority: high -->
+<!-- source: faser.md:1 -->
 
 #### Tutorials
 <!-- id: task-1794305576499-336 -->
